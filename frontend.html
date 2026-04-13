@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusConnect</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0b2f6e;
+    --blue: #1a5fd1;
+    --sky: #3b9eff;
+    --accent: #f97316;
+    --light: #f0f6ff;
+    --gray: #64748b;
+    --red: #ef4444;
+    --shadow: 0 8px 32px rgba(11,47,110,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--light); min-height: 100vh; }
+
+  header {
+    background: linear-gradient(120deg, var(--navy) 60%, var(--blue) 100%);
+    color: white; padding: 0 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 72px; box-shadow: 0 4px 24px rgba(11,47,110,0.18);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .brand h1 { font-family: 'Sora', sans-serif; font-size: 1.5rem; font-weight: 800; }
+  .brand span { font-size: 0.75rem; opacity: 0.75; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+
+  #adminBadge {
+    display: none; background: rgba(255,255,255,0.18); color: white;
+    font-size: 0.78rem; font-weight: 600; padding: 5px 12px;
+    border-radius: 20px; border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  .btn { padding: 9px 20px; border: none; border-radius: 8px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600; transition: all 0.2s; }
+  .btn-primary { background: var(--sky); color: white; }
+  .btn-primary:hover { background: #1e8ee6; transform: translateY(-1px); }
+  .btn-accent { background: var(--accent); color: white; }
+  .btn-accent:hover { background: #ea6c09; transform: translateY(-1px); }
+  .btn-danger { background: var(--red); color: white; font-size: 0.82rem; padding: 7px 14px; border-radius: 6px; border: none; cursor: pointer; }
+  .btn-danger:hover { background: #dc2626; }
+
+  main { padding: 32px 40px; max-width: 1200px; margin: 0 auto; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .section-header h2 { font-family: 'Sora', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--navy); }
+
+  .container { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+
+  .card { background: white; border-radius: 14px; padding: 22px; box-shadow: var(--shadow); cursor: pointer; transition: all 0.25s; border-top: 4px solid var(--blue); }
+  .card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(11,47,110,0.14); }
+  .card-org { font-size: 0.72rem; font-weight: 600; color: var(--sky); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .card h3 { font-family: 'Sora', sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  .card-meta { display: flex; gap: 14px; font-size: 0.82rem; color: var(--gray); margin-bottom: 10px; flex-wrap: wrap; }
+  .closing-badge { display: inline-block; background: #fef2f2; color: var(--red); font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; border: 1px solid #fecaca; margin-bottom: 10px; }
+
+  .details { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid #e2eaf6; font-size: 0.88rem; color: #374151; animation: fadeIn 0.2s ease; }
+  .details.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+  .details p { margin-bottom: 7px; line-height: 1.5; }
+  .details a { color: var(--blue); font-weight: 600; text-decoration: none; display: inline-block; margin-top: 4px; }
+  .details a:hover { text-decoration: underline; }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--gray); grid-column: 1/-1; }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+  .spinner { text-align: center; padding: 60px; grid-column: 1/-1; color: var(--gray); }
+
+  .modal { position: fixed; inset: 0; background: rgba(5,20,60,0.65); display: none; justify-content: center; align-items: center; z-index: 999; backdrop-filter: blur(4px); }
+  .modal.open { display: flex; }
+  .modal-box { background: white; padding: 30px; border-radius: 16px; width: 360px; box-shadow: 0 24px 60px rgba(0,0,0,0.2); animation: slideUp 0.25s ease; }
+  @keyframes slideUp { from { transform:translateY(20px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+  .modal-box h3 { font-family: 'Sora', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--navy); margin-bottom: 18px; }
+  .modal-box input { width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1.5px solid #d1d9f0; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; transition: border 0.2s; }
+  .modal-box input:focus { border-color: var(--sky); }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+  .btn-cancel { background: #f1f5f9; color: var(--gray); border: none; padding: 9px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+  .btn-cancel:hover { background: #e2e8f0; }
+
+  #toast { position: fixed; bottom: 30px; right: 30px; background: var(--navy); color: white; padding: 12px 22px; border-radius: 10px; font-size: 0.9rem; font-weight: 500; opacity: 0; transform: translateY(10px); transition: all 0.3s; z-index: 9999; pointer-events: none; }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  footer { text-align: center; padding: 20px; background: var(--navy); color: rgba(255,255,255,0.5); font-size: 0.82rem; margin-top: 40px; }
+
+  @media (max-width: 600px) {
+    header { padding: 0 16px; }
+    main { padding: 20px 16px; }
+    .modal-box { width: 94vw; padding: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>CampusConnect</h1>
+    <span>Centralized Campus Announcements Platform</span>
+  </div>
+  <div class="header-right">
+    <span id="adminBadge">🛡 Admin</span>
+    <button class="btn btn-primary" onclick="openLogin()" id="loginBtn">Authority Login</button>
+  </div>
+</header>
+
+<main>
+  <div class="section-header">
+    <h2>Upcoming Events</h2>
+    <button class="btn btn-accent" id="addEventBtn" style="display:none" onclick="openAddEvent()">+ Add Event</button>
+  </div>
+  <div class="container" id="eventsContainer">
+    <div class="spinner">⏳ Loading events...</div>
+  </div>
+</main>
+
+<!-- LOGIN MODAL -->
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <h3>🔐 Authority Login</h3>
+    <input id="emailInput" type="email" placeholder="Email">
+    <input id="passwordInput" type="password" placeholder="Password">
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('loginModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="login()">Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EVENT MODAL -->
+<div class="modal" id="eventModal">
+  <div class="modal-box">
+    <h3>📅 Add New Event</h3>
+    <input id="titleInput" placeholder="Event Title *">
+    <input id="dateInput" type="date">
+    <input id="timeInput" placeholder="Time (e.g. 10:00 AM) *">
+    <input id="venueInput" placeholder="Venue *">
+    <input id="benefitsInput" placeholder="Benefits (comma separated)">
+    <input id="orgInput" placeholder="Organized By *">
+    <input id="urlInput" type="url" placeholder="Registration URL">
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('eventModal')">Cancel</button>
+      <button class="btn btn-accent" onclick="addEvent()">Add Event</button>
+    </div>
+  </div>
+</div>
+
+<footer>© 2026 CampusConnect — BBD University</footer>
+<div id="toast"></div>
+
+<script>
+  const API = "http://127.0.0.1:8000";
+  let isAdmin = false;
+  let events  = [];
+
+  async function loadEvents() {
+    try {
+      const res = await fetch(`${API}/events`);
+      if (!res.ok) throw new Error();
+      events = await res.json();
+      displayEvents();
+    } catch {
+      document.getElementById("eventsContainer").innerHTML = `
+        <div class="empty-state">
+          <div class="icon">⚠️</div>
+          <p>Could not connect to server.<br>
+          Make sure FastAPI is running:<br>
+          <b>uvicorn api:app --reload</b></p>
+        </div>`;
+    }
+  }
+
+  function displayEvents() {
+    const container = document.getElementById("eventsContainer");
+    container.innerHTML = "";
+
+    if (events.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">📭</div>
+          <p>No events yet. Login as admin to add events.</p>
+        </div>`;
+      return;
+    }
+
+    events.forEach((e, i) => {
+      const warningHTML = e.closing_soon
+        ? `<div class="closing-badge">⚠️ Closing Soon!</div>` : "";
+
+      const deleteBtn = isAdmin
+        ? `<button class="btn-danger" onclick="deleteEvent(event,${i})" style="margin-top:12px;">🗑 Delete Event</button>` : "";
+
+      container.innerHTML += `
+        <div class="card" onclick="toggle(${i})">
+          <div class="card-org">${e.org || "Campus Event"}</div>
+          <h3>${e.title}</h3>
+          <div class="card-meta">
+            <span>📅 ${e.date}</span>
+            <span>📍 ${e.venue}</span>
+          </div>
+          ${warningHTML}
+          <div class="details" id="d${i}">
+            <p><b>🕐 Time:</b> ${e.time}</p>
+            <p><b>🎁 Benefits:</b> ${e.benefits || "N/A"}</p>
+            <p><b>🏛 Organized By:</b> ${e.org || "N/A"}</p>
+            ${e.url ? `<a href="${e.url}" target="_blank" onclick="event.stopPropagation()">🔗 Register Here →</a>` : ""}
+            ${deleteBtn}
+          </div>
+        </div>`;
+    });
+  }
+
+  function toggle(index) {
+    document.querySelectorAll(".details").forEach((d, i) => {
+      if (i === index) d.classList.toggle("active");
+      else d.classList.remove("active");
+    });
+  }
+
+  function openLogin()    { document.getElementById("loginModal").classList.add("open"); }
+  function openAddEvent() { document.getElementById("eventModal").classList.add("open"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  document.querySelectorAll(".modal").forEach(modal => {
+    modal.addEventListener("click", function(e) {
+      if (e.target === this) closeModal(this.id);
+    });
+  });
+
+  async function login() {
+    const email    = document.getElementById("emailInput").value.trim();
+    const password = document.getElementById("passwordInput").value;
+    try {
+      const res = await fetch(`${API}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      if (res.ok) {
+        isAdmin = true;
+        closeModal("loginModal");
+        document.getElementById("adminBadge").style.display  = "inline-block";
+        document.getElementById("loginBtn").style.display    = "none";
+        document.getElementById("addEventBtn").style.display = "inline-block";
+        displayEvents();
+        showToast("✅ Logged in as Admin");
+      } else {
+        showToast("❌ Wrong credentials. Try again.");
+      }
+    } catch { showToast("❌ Cannot reach server."); }
+  }
+
+  async function addEvent() {
+    const title    = document.getElementById("titleInput").value.trim();
+    const date     = document.getElementById("dateInput").value;
+    const time     = document.getElementById("timeInput").value.trim();
+    const venue    = document.getElementById("venueInput").value.trim();
+    const benefits = document.getElementById("benefitsInput").value.trim();
+    const org      = document.getElementById("orgInput").value.trim();
+    const url      = document.getElementById("urlInput").value.trim();
+
+    if (!title || !date || !time || !venue || !org) {
+      showToast("⚠️ Please fill all required fields.");
+      return;
+    }
+    try {
+      const res = await fetch(`${API}/events`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, date, time, venue, benefits, org, url })
+      });
+      if (res.ok) {
+        closeModal("eventModal");
+        ["titleInput","dateInput","timeInput","venueInput","benefitsInput","orgInput","urlInput"]
+          .forEach(id => document.getElementById(id).value = "");
+        await loadEvents();
+        showToast("✅ Event added successfully!");
+      } else { showToast("❌ Failed to add event."); }
+    } catch { showToast("❌ Cannot reach server."); }
+  }
+
+  async function deleteEvent(e, index) {
+    e.stopPropagation();
+    if (!confirm(`Delete "${events[index].title}"?`)) return;
+    try {
+      const res = await fetch(`${API}/events/${index}`, { method: "DELETE" });
+      if (res.ok) {
+        await loadEvents();
+        showToast("🗑 Event deleted.");
+      } else { showToast("❌ Failed to delete."); }
+    } catch { showToast("❌ Cannot reach server."); }
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 3000);
+  }
+
+  loadEvents();
+</script>
+</body>
+</html>
